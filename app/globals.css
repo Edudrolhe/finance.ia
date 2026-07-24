@@ -66,12 +66,10 @@
   --color-chart-2: var(--chart-2);
   --color-chart-1: var(--chart-1);
 
-  --font-sans:
-    "basier-square", "Geist", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "basier-square", "Geist", "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
   --font-heading:
-    "rb-freigeist-neue", "Bricolage Grotesque", "Migra", ui-sans-serif,
-    system-ui, sans-serif;
+    "rb-freigeist-neue", "Bricolage Grotesque", "Migra", ui-sans-serif, system-ui, sans-serif;
 
   --radius-none: 0px;
   --radius-xs: 4px;
@@ -150,6 +148,6 @@
     @apply h-full;
   }
   body {
-    @apply bg-background text-foreground font-sans h-full;
+    @apply bg-background text-foreground h-full font-sans;
   }
 }
