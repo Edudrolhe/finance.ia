@@ -1,0 +1,56 @@
+═ AUTENTICAÇÃO — COMMIT 2fd9b0d ════════════════════════════════════
+
+COMANDOS UTILIZADOS:
+
+  npm install @clerk/nextjs     → Instala o SDK do Clerk para Next.js
+  npm install @clerk/ui         → Instala temas do Clerk (shadcn)
+
+ARQUIVOS CRIADOS/MODIFICADOS:
+
+  proxy.ts (NOVO)
+    → Middleware de autenticação do Clerk para Next.js 16
+    → Usa clerkMiddleware() para proteger todas as rotas
+    → Importante: em Next.js 16 o arquivo é proxy.ts (não middleware.ts)
+
+  app/layout.tsx
+    → Adicionado ClerkProvider com tema shadcn
+    → afterSignOutUrl="/login" para redirecionar após logout
+
+  app/page.tsx
+    → Página inicial protegida (requer autenticação)
+    → Mostra UserButton com nome do usuário logado
+    → Redireciona para /login se não autenticado
+
+  app/login/page.tsx
+    → Página de login com layout 2 colunas
+    → Esquerda: logo, descrição, botão SignInButton
+    → Direita: imagem decorativa
+    → Redireciona para / se já estiver logado
+
+  package.json
+    → Dependências adicionadas: @clerk/nextjs, @clerk/ui
+
+FLUXO DE AUTENTICAÇÃO:
+
+  Usuário não logado:
+    /login  →  botão "Fazer Login ou criar conta"
+            →  Clerk SignIn (popup/modal)
+            →  redireciona para /
+
+  Usuário logado:
+    /       →  Dashboard com UserButton (avatar + nome)
+    /login  →  redireciona automaticamente para /
+
+  Logout:
+    Clica no UserButton → Sign Out → redireciona para /login
+
+CONFIGURAÇÕES:
+
+  .env.local (criado manualmente pelo usuário):
+    NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_...
+    CLERK_SECRET_KEY=sk_test_...
+
+  ClerkProvider:
+    - Tema: shadcn (adapta ao design system do projeto)
+    - afterSignOutUrl: /login
+════════════════════════════════════════════════════════════════════

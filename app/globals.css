@@ -65,11 +65,9 @@
   --color-chart-3: var(--chart-3);
   --color-chart-2: var(--chart-2);
   --color-chart-1: var(--chart-1);
-
-  --font-sans: "basier-square", "Geist", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-mulish);
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
-  --font-heading:
-    "rb-freigeist-neue", "Bricolage Grotesque", "Migra", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-mulish);
 
   --radius-none: 0px;
   --radius-xs: 4px;
