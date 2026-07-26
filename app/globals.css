@@ -149,3 +149,8 @@
     @apply bg-background text-foreground h-full font-sans;
   }
 }
+
+input[data-hover-red]:hover,
+button[data-hover-red]:hover {
+  border-color: #ea2804 !important;
+}
