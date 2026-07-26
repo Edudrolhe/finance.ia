@@ -9,23 +9,23 @@ interface TransactionTypeBadgeProps {
 const TransactionTypeBadge = ({ transaction }: TransactionTypeBadgeProps) => {
   if (transaction.type === TransactionType.DEPOSIT) {
     return (
-      <Badge className="bg-muted text-primary hover:bg-muted font-bold">
-        <CircleIcon className="fill-primary mr-2" size={10} />
+      <Badge className="font-bold" variant="default">
+        <CircleIcon className="mr-2" size={10} fill="currentColor" />
         Depósito
       </Badge>
     );
   }
   if (transaction.type === TransactionType.EXPENSE) {
     return (
-      <Badge className="font bold bg-danger bg-opacity-10 text-danger">
-        <CircleIcon className="fill-danger mr-2" size={10} />
+      <Badge className="font-bold" variant="destructive">
+        <CircleIcon className="mr-2" size={10} fill="currentColor" />
         Despesa
       </Badge>
     );
   }
   return (
-    <Badge className="font bold bg-opacity-10 bg-white text-white">
-      <CircleIcon className="mr-2 fill-white" size={10} />
+    <Badge className="font-bold" variant="secondary">
+      <CircleIcon className="mr-2" size={10} fill="currentColor" />
       Investimento
     </Badge>
   );
