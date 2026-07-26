@@ -1,9 +1,14 @@
 "use server";
 
-import { prisma } from "../_lib/prisma";
+import { prisma } from "@/app/_lib/prisma";
+import { auth } from "@clerk/nextjs/server";
 import { revalidatePath } from "next/cache";
 
-export async function deleteTransaction(id: string) {
+export const deleteTransaction = async (id: string) => {
+  const { userId } = await auth();
+  if (!userId) {
+    throw new Error("Unauthorized");
+  }
   await prisma.transaction.delete({ where: { id } });
   revalidatePath("/transactions");
-}
+};
