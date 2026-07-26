@@ -12,39 +12,19 @@ const USER_ID = "user_teste_clerk";
 async function main() {
   await prisma.transaction.deleteMany();
 
-  await prisma.transaction.createMany({
-    data: [
-      {
-        name: "Supermercado Extra",
-        amount: 250.5,
-        type: "EXPENSE",
-        category: "FOOD",
-        paymentMethod: "CREDIT_CARD",
-        date: new Date(),
-        userId: USER_ID,
-      },
-      {
-        name: "Desenvolvimento Web Freelance",
-        amount: 3500.0,
-        type: "DEPOSIT",
-        category: "SALARY",
-        paymentMethod: "PIX",
-        date: new Date(),
-        userId: USER_ID,
-      },
-      {
-        name: "Fundo de Investimento",
-        amount: 500.0,
-        type: "INVESTMENT",
-        category: "OTHER",
-        paymentMethod: "BANK_TRANSFER",
-        date: new Date(),
-        userId: USER_ID,
-      },
-    ],
+  await prisma.transaction.create({
+    data: {
+      name: "011",
+      amount: 100,
+      type: "EXPENSE",
+      category: "OTHER",
+      paymentMethod: "CASH",
+      date: new Date(),
+      userId: "user_teste_clerk",
+    },
   });
 
-  console.log("✅ Banco de dados preenchido automaticamente com sucesso!");
+  console.log("✅ Banco limpo. Transação 011 criada para teste.");
 }
 
 main()
