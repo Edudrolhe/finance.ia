@@ -535,6 +535,7 @@ export const TransactionScalarFieldEnum = {
   category: "category",
   paymentMethod: "paymentMethod",
   date: "date",
+  description: "description",
   createdAt: "createdAt",
   updated: "updated",
   userId: "userId",
@@ -556,6 +557,13 @@ export const QueryMode = {
 } as const;
 
 export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode];
+
+export const NullsOrder = {
+  first: "first",
+  last: "last",
+} as const;
+
+export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder];
 
 /**
  * Field references

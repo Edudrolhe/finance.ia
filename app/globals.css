@@ -154,3 +154,31 @@ input[data-hover-red]:hover,
 button[data-hover-red]:hover {
   border-color: #ea2804 !important;
 }
+
+.scrollbar-auto {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+.scrollbar-auto::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+.scrollbar-auto::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scrollbar-auto::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 9999px;
+}
+
+.scrollbar-auto:hover::-webkit-scrollbar-thumb,
+.scrollbar-auto:focus::-webkit-scrollbar-thumb {
+  background: rgba(252, 252, 252, 0.2);
+}
+
+.scrollbar-auto::-webkit-scrollbar-thumb:hover {
+  background: rgba(252, 252, 252, 0.35);
+}

@@ -2,7 +2,8 @@ import { prisma } from "../_lib/prisma";
 import { transactionColumns } from "./_columns";
 import { DataTable } from "../_components/ui/data-table";
 import AddTransactionButton from "../_components/add-transaction-button";
-import type { Transaction } from "@/src/generated/browser";
+import type { Transaction } from "@/prisma/generated/browser";
+import Navbar from "../_components/navbar";
 
 export default async function TransactionsPage() {
   const transactions = (await prisma.transaction.findMany()).map((t) => ({
@@ -11,12 +12,17 @@ export default async function TransactionsPage() {
   })) as unknown as Transaction[];
 
   return (
-    <div className="space-y-6 p-6">
-      <div className="flex w-full items-center justify-between">
-        <h1 className="text-2xl font-bold">Transações</h1>
-        <AddTransactionButton />
+    <>
+      <Navbar />
+      <div className="space-y-4 p-4 lg:space-y-6 lg:p-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <h1 className="text-2xl font-bold">Transações</h1>
+          <AddTransactionButton />
+        </div>
+        <div className="overflow-x-auto">
+          <DataTable columns={transactionColumns} data={transactions} />
+        </div>
       </div>
-      <DataTable columns={transactionColumns} data={transactions} />
-    </div>
+    </>
   );
 }

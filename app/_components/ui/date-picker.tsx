@@ -20,9 +20,21 @@ export const DatePicker = ({ value, onChange }: DatePickerProps) => {
   const selected = Boolean(value);
   const triggerRef = React.useRef<HTMLButtonElement>(null);
   const dropdownRef = React.useRef<HTMLDivElement>(null);
+  const [position, setPosition] = React.useState({ top: 0, left: 0 });
 
   React.useEffect(() => {
     if (!open) return;
+    const updatePosition = () => {
+      if (triggerRef.current && dropdownRef.current) {
+        const triggerRect = triggerRef.current.getBoundingClientRect();
+        const dropdownWidth = dropdownRef.current.offsetWidth;
+        const center = triggerRect.left + triggerRect.width / 2 - dropdownWidth / 2;
+        setPosition({ top: triggerRect.bottom + 4, left: Math.max(8, center) });
+      }
+    };
+    updatePosition();
+    window.addEventListener("scroll", updatePosition, true);
+    window.addEventListener("resize", updatePosition);
     const handleClickOutside = (e: MouseEvent) => {
       if (
         dropdownRef.current &&
@@ -34,7 +46,11 @@ export const DatePicker = ({ value, onChange }: DatePickerProps) => {
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    return () => {
+      window.removeEventListener("scroll", updatePosition, true);
+      window.removeEventListener("resize", updatePosition);
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
   }, [open]);
 
   return (
@@ -64,7 +80,8 @@ export const DatePicker = ({ value, onChange }: DatePickerProps) => {
       {open && (
         <div
           ref={dropdownRef}
-          className="bg-popover text-popover-foreground absolute z-50 mt-1 w-auto rounded-lg border p-0 shadow-md"
+          className="bg-popover text-popover-foreground fixed z-50 w-auto rounded-lg border p-0 shadow-md"
+          style={{ top: position.top, left: position.left }}
         >
           <Calendar
             mode="single"

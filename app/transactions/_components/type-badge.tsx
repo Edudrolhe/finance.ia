@@ -1,6 +1,6 @@
 import { Badge } from "@/app/_components/ui/badge";
-import { TransactionType } from "@/src/generated/enums";
-import type { Transaction } from "@/src/generated/browser";
+import { TransactionType } from "@/prisma/generated/enums";
+import type { Transaction } from "@/prisma/generated/browser";
 import { CircleIcon } from "lucide-react";
 
 interface TransactionTypeBadgeProps {

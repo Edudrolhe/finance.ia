@@ -1,4 +1,4 @@
-import { PrismaClient } from "@/src/generated/client";
+import { PrismaClient } from "@/prisma/generated/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 
 const adapter = new PrismaPg({
@@ -10,5 +10,6 @@ const globalForPrisma = globalThis as unknown as {
 };
 
 export const prisma = globalForPrisma.prisma ?? new PrismaClient({ adapter });
+export const db = prisma;
 
 if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;

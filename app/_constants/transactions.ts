@@ -2,7 +2,7 @@ import {
   TransactionCategory,
   TransactionPaymentMethod,
   TransactionType,
-} from "@/src/generated/enums";
+} from "@/prisma/generated/enums";
 
 export const TRANSACTION_PAYMENT_METHOD_ICONS = {
   [TransactionPaymentMethod.CREDIT_CARD]: "credit-card.svg",
@@ -12,6 +12,7 @@ export const TRANSACTION_PAYMENT_METHOD_ICONS = {
   [TransactionPaymentMethod.CASH]: "money.svg",
   [TransactionPaymentMethod.PIX]: "pix.svg",
   [TransactionPaymentMethod.OTHER]: "other.svg",
+  [TransactionPaymentMethod.BANK_DEPOSIT]: "bank-deposit.svg",
 };
 
 export const TRANSACTION_CATEGORY_LABELS = {
@@ -24,6 +25,7 @@ export const TRANSACTION_CATEGORY_LABELS = {
   SALARY: "Salário",
   TRANSPORTATION: "Transporte",
   UTILITIES: "Utilidades",
+  FRELLA: "Frella",
 };
 
 export const TRANSACTION_PAYMENT_METHOD_LABELS = {
@@ -34,6 +36,7 @@ export const TRANSACTION_PAYMENT_METHOD_LABELS = {
   DEBIT_CARD: "Cartão de Débito",
   OTHER: "Outros",
   PIX: "Pix",
+  BANK_DEPOSIT: "Depósito Bancário",
 };
 
 export const TRANSACTION_TYPE_OPTIONS = [
@@ -80,6 +83,10 @@ export const TRANSACTION_PAYMENT_METHOD_OPTIONS = [
     value: TransactionPaymentMethod.PIX,
     label: TRANSACTION_PAYMENT_METHOD_LABELS[TransactionPaymentMethod.PIX],
   },
+  {
+    value: TransactionPaymentMethod.BANK_DEPOSIT,
+    label: TRANSACTION_PAYMENT_METHOD_LABELS[TransactionPaymentMethod.BANK_DEPOSIT],
+  },
 ];
 
 export const TRANSACTION_CATEGORY_OPTIONS = [
@@ -118,5 +125,9 @@ export const TRANSACTION_CATEGORY_OPTIONS = [
   {
     value: TransactionCategory.UTILITIES,
     label: TRANSACTION_CATEGORY_LABELS[TransactionCategory.UTILITIES],
+  },
+  {
+    value: TransactionCategory.FRELLA,
+    label: TRANSACTION_CATEGORY_LABELS[TransactionCategory.FRELLA],
   },
 ];

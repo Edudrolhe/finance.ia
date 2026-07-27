@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { Transaction } from "@/src/generated/browser";
+import type { Transaction } from "@/prisma/generated/browser";
 import { Button } from "@/app/_components/ui/button";
 import UpsertTransactionDialog from "@/app/_components/upsert-transaction-dialog";
 import { PencilIcon } from "lucide-react";
@@ -30,6 +30,7 @@ const EditTransactionButton = ({ transaction }: EditTransactionButtonProps) => {
           category: transaction.category,
           paymentMethod: transaction.paymentMethod,
           date: new Date(transaction.date),
+          description: transaction.description ?? "",
         }}
       />
     </>

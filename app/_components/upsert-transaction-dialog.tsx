@@ -23,6 +23,7 @@ import { DatePicker } from "./ui/date-picker";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useRouter } from "next/navigation";
 import { upsertTransaction } from "../_actions/upsert-transaction";
 
 interface UpsertTransactionDialogProps {
@@ -43,6 +44,7 @@ const formSchema = z.object({
   category: z.string(),
   paymentMethod: z.string(),
   date: z.date(),
+  description: z.string().optional(),
 });
 
 type FormSchema = z.infer<typeof formSchema>;
@@ -54,6 +56,7 @@ const DEFAULTS: FormSchema = {
   name: "",
   paymentMethod: "CASH",
   type: "EXPENSE",
+  description: "",
 };
 
 const UpsertTransactionDialog = ({
@@ -62,6 +65,7 @@ const UpsertTransactionDialog = ({
   transactionId,
   setIsOpen,
 }: UpsertTransactionDialogProps) => {
+  const router = useRouter();
   const defaults = React.useMemo(() => defaultValues ?? DEFAULTS, [defaultValues]);
 
   const form = useForm<FormSchema>({
@@ -78,6 +82,7 @@ const UpsertTransactionDialog = ({
   const onSubmit = async (data: FormSchema) => {
     try {
       await upsertTransaction({ ...data, id: transactionId });
+      router.refresh();
       setIsOpen(false);
       form.reset(defaults);
     } catch (error) {
@@ -173,6 +178,30 @@ const UpsertTransactionDialog = ({
                 </FormItem>
               )}
             />
+            {form.watch("category") && (
+              <FormField
+                control={form.control}
+                name="description"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>
+                      Detalhes <span className="text-muted-foreground text-xs">(opcional)</span>
+                    </FormLabel>
+                    <FormControl>
+                      <textarea
+                        className="border-border bg-background ring-ring/10 focus-visible:ring-ring/20 flex min-h-20 w-full rounded-lg border px-3 py-2 text-sm transition-all outline-none focus-visible:ring-4 focus-visible:ring-offset-0 disabled:cursor-not-allowed disabled:opacity-50"
+                        placeholder="Adicione detalhes..."
+                        value={field.value ?? ""}
+                        onChange={field.onChange}
+                        onBlur={field.onBlur}
+                        disabled={field.disabled}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}
             <FormField
               control={form.control}
               name="paymentMethod"

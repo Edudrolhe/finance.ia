@@ -10,10 +10,17 @@ export default async function LoginPage() {
   if (userId) redirect("/");
 
   return (
-    <div className="grid h-full grid-cols-2">
+    <div className="grid h-full grid-cols-1 lg:grid-cols-2">
       {/* ESQUERDA */}
-      <div className="mx-auto flex h-full max-w-137.5 flex-col items-center justify-center p-8 text-center">
-        <Image src="/logo.png" width={173} height={39} alt="Finance AI" className="mb-8" />
+      <div className="mx-auto flex h-full max-w-137.5 flex-col items-center justify-center px-6 py-8 text-center lg:p-8">
+        <Image
+          src="/logo.png"
+          width={173}
+          height={39}
+          alt="Finance AI"
+          className="mb-8"
+          loading="eager"
+        />
         <h1 className="mb-3 text-4xl font-bold">Bem-vindo</h1>
         <p className="text-muted-foreground mb-8">
           A Finance AI é uma plataforma de gestão financeira gerenciada por Eduardo Drolhe que
@@ -28,7 +35,7 @@ export default async function LoginPage() {
         </SignInButton>
       </div>
       {/* DIREITA */}
-      <div className="relative h-full w-full">
+      <div className="relative hidden h-full w-full lg:block">
         <Image
           src="/login.png"
           alt="Faça login"

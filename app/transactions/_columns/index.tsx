@@ -1,6 +1,6 @@
 "use client";
 
-import type { Transaction } from "@/src/generated/browser";
+import type { Transaction } from "@/prisma/generated/browser";
 import { ColumnDef } from "@tanstack/react-table";
 import TransactionTypeBadge from "../_components/type-badge";
 import {

@@ -26,6 +26,7 @@ export const TransactionCategory = {
   SALARY: "SALARY",
   EDUCATION: "EDUCATION",
   OTHER: "OTHER",
+  FRELLA: "FRELLA",
 } as const;
 
 export type TransactionCategory = (typeof TransactionCategory)[keyof typeof TransactionCategory];
@@ -38,6 +39,7 @@ export const TransactionPaymentMethod = {
   CASH: "CASH",
   PIX: "PIX",
   OTHER: "OTHER",
+  BANK_DEPOSIT: "BANK_DEPOSIT",
 } as const;
 
 export type TransactionPaymentMethod =

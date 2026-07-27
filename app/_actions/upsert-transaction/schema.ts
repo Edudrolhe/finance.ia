@@ -2,7 +2,7 @@ import {
   TransactionCategory,
   TransactionPaymentMethod,
   TransactionType,
-} from "@/src/generated/enums";
+} from "@/prisma/generated/enums";
 import { z } from "zod";
 
 export const upsertTransactionSchema = z.object({
@@ -12,4 +12,5 @@ export const upsertTransactionSchema = z.object({
   category: z.nativeEnum(TransactionCategory),
   paymentMethod: z.nativeEnum(TransactionPaymentMethod),
   date: z.date(),
+  description: z.string().optional(),
 });

@@ -41,6 +41,7 @@ export type TransactionMinAggregateOutputType = {
   category: $Enums.TransactionCategory | null;
   paymentMethod: $Enums.TransactionPaymentMethod | null;
   date: Date | null;
+  description: string | null;
   createdAt: Date | null;
   updated: Date | null;
   userId: string | null;
@@ -54,6 +55,7 @@ export type TransactionMaxAggregateOutputType = {
   category: $Enums.TransactionCategory | null;
   paymentMethod: $Enums.TransactionPaymentMethod | null;
   date: Date | null;
+  description: string | null;
   createdAt: Date | null;
   updated: Date | null;
   userId: string | null;
@@ -67,6 +69,7 @@ export type TransactionCountAggregateOutputType = {
   category: number;
   paymentMethod: number;
   date: number;
+  description: number;
   createdAt: number;
   updated: number;
   userId: number;
@@ -89,6 +92,7 @@ export type TransactionMinAggregateInputType = {
   category?: true;
   paymentMethod?: true;
   date?: true;
+  description?: true;
   createdAt?: true;
   updated?: true;
   userId?: true;
@@ -102,6 +106,7 @@ export type TransactionMaxAggregateInputType = {
   category?: true;
   paymentMethod?: true;
   date?: true;
+  description?: true;
   createdAt?: true;
   updated?: true;
   userId?: true;
@@ -115,6 +120,7 @@ export type TransactionCountAggregateInputType = {
   category?: true;
   paymentMethod?: true;
   date?: true;
+  description?: true;
   createdAt?: true;
   updated?: true;
   userId?: true;
@@ -218,6 +224,7 @@ export type TransactionGroupByOutputType = {
   category: $Enums.TransactionCategory;
   paymentMethod: $Enums.TransactionPaymentMethod;
   date: Date;
+  description: string | null;
   createdAt: Date;
   updated: Date;
   userId: string;
@@ -253,6 +260,7 @@ export type TransactionWhereInput = {
   paymentMethod?:
     Prisma.EnumTransactionPaymentMethodFilter<"Transaction"> | $Enums.TransactionPaymentMethod;
   date?: Prisma.DateTimeFilter<"Transaction"> | Date | string;
+  description?: Prisma.StringNullableFilter<"Transaction"> | string | null;
   createdAt?: Prisma.DateTimeFilter<"Transaction"> | Date | string;
   updated?: Prisma.DateTimeFilter<"Transaction"> | Date | string;
   userId?: Prisma.StringFilter<"Transaction"> | string;
@@ -266,6 +274,7 @@ export type TransactionOrderByWithRelationInput = {
   category?: Prisma.SortOrder;
   paymentMethod?: Prisma.SortOrder;
   date?: Prisma.SortOrder;
+  description?: Prisma.SortOrderInput | Prisma.SortOrder;
   createdAt?: Prisma.SortOrder;
   updated?: Prisma.SortOrder;
   userId?: Prisma.SortOrder;
@@ -289,6 +298,7 @@ export type TransactionWhereUniqueInput = Prisma.AtLeast<
     paymentMethod?:
       Prisma.EnumTransactionPaymentMethodFilter<"Transaction"> | $Enums.TransactionPaymentMethod;
     date?: Prisma.DateTimeFilter<"Transaction"> | Date | string;
+    description?: Prisma.StringNullableFilter<"Transaction"> | string | null;
     createdAt?: Prisma.DateTimeFilter<"Transaction"> | Date | string;
     updated?: Prisma.DateTimeFilter<"Transaction"> | Date | string;
     userId?: Prisma.StringFilter<"Transaction"> | string;
@@ -304,6 +314,7 @@ export type TransactionOrderByWithAggregationInput = {
   category?: Prisma.SortOrder;
   paymentMethod?: Prisma.SortOrder;
   date?: Prisma.SortOrder;
+  description?: Prisma.SortOrderInput | Prisma.SortOrder;
   createdAt?: Prisma.SortOrder;
   updated?: Prisma.SortOrder;
   userId?: Prisma.SortOrder;
@@ -337,6 +348,7 @@ export type TransactionScalarWhereWithAggregatesInput = {
     | Prisma.EnumTransactionPaymentMethodWithAggregatesFilter<"Transaction">
     | $Enums.TransactionPaymentMethod;
   date?: Prisma.DateTimeWithAggregatesFilter<"Transaction"> | Date | string;
+  description?: Prisma.StringNullableWithAggregatesFilter<"Transaction"> | string | null;
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Transaction"> | Date | string;
   updated?: Prisma.DateTimeWithAggregatesFilter<"Transaction"> | Date | string;
   userId?: Prisma.StringWithAggregatesFilter<"Transaction"> | string;
@@ -350,6 +362,7 @@ export type TransactionCreateInput = {
   category: $Enums.TransactionCategory;
   paymentMethod: $Enums.TransactionPaymentMethod;
   date: Date | string;
+  description?: string | null;
   createdAt?: Date | string;
   updated?: Date | string;
   userId: string;
@@ -363,6 +376,7 @@ export type TransactionUncheckedCreateInput = {
   category: $Enums.TransactionCategory;
   paymentMethod: $Enums.TransactionPaymentMethod;
   date: Date | string;
+  description?: string | null;
   createdAt?: Date | string;
   updated?: Date | string;
   userId: string;
@@ -382,6 +396,7 @@ export type TransactionUpdateInput = {
   paymentMethod?:
     Prisma.EnumTransactionPaymentMethodFieldUpdateOperationsInput | $Enums.TransactionPaymentMethod;
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updated?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   userId?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -401,6 +416,7 @@ export type TransactionUncheckedUpdateInput = {
   paymentMethod?:
     Prisma.EnumTransactionPaymentMethodFieldUpdateOperationsInput | $Enums.TransactionPaymentMethod;
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updated?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   userId?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -414,6 +430,7 @@ export type TransactionCreateManyInput = {
   category: $Enums.TransactionCategory;
   paymentMethod: $Enums.TransactionPaymentMethod;
   date: Date | string;
+  description?: string | null;
   createdAt?: Date | string;
   updated?: Date | string;
   userId: string;
@@ -433,6 +450,7 @@ export type TransactionUpdateManyMutationInput = {
   paymentMethod?:
     Prisma.EnumTransactionPaymentMethodFieldUpdateOperationsInput | $Enums.TransactionPaymentMethod;
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updated?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   userId?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -452,6 +470,7 @@ export type TransactionUncheckedUpdateManyInput = {
   paymentMethod?:
     Prisma.EnumTransactionPaymentMethodFieldUpdateOperationsInput | $Enums.TransactionPaymentMethod;
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updated?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   userId?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -465,6 +484,7 @@ export type TransactionCountOrderByAggregateInput = {
   category?: Prisma.SortOrder;
   paymentMethod?: Prisma.SortOrder;
   date?: Prisma.SortOrder;
+  description?: Prisma.SortOrder;
   createdAt?: Prisma.SortOrder;
   updated?: Prisma.SortOrder;
   userId?: Prisma.SortOrder;
@@ -482,6 +502,7 @@ export type TransactionMaxOrderByAggregateInput = {
   category?: Prisma.SortOrder;
   paymentMethod?: Prisma.SortOrder;
   date?: Prisma.SortOrder;
+  description?: Prisma.SortOrder;
   createdAt?: Prisma.SortOrder;
   updated?: Prisma.SortOrder;
   userId?: Prisma.SortOrder;
@@ -495,6 +516,7 @@ export type TransactionMinOrderByAggregateInput = {
   category?: Prisma.SortOrder;
   paymentMethod?: Prisma.SortOrder;
   date?: Prisma.SortOrder;
+  description?: Prisma.SortOrder;
   createdAt?: Prisma.SortOrder;
   updated?: Prisma.SortOrder;
   userId?: Prisma.SortOrder;
@@ -532,6 +554,10 @@ export type DateTimeFieldUpdateOperationsInput = {
   set?: Date | string;
 };
 
+export type NullableStringFieldUpdateOperationsInput = {
+  set?: string | null;
+};
+
 export type TransactionSelect<
   ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs,
 > = runtime.Types.Extensions.GetSelect<
@@ -543,6 +569,7 @@ export type TransactionSelect<
     category?: boolean;
     paymentMethod?: boolean;
     date?: boolean;
+    description?: boolean;
     createdAt?: boolean;
     updated?: boolean;
     userId?: boolean;
@@ -561,6 +588,7 @@ export type TransactionSelectCreateManyAndReturn<
     category?: boolean;
     paymentMethod?: boolean;
     date?: boolean;
+    description?: boolean;
     createdAt?: boolean;
     updated?: boolean;
     userId?: boolean;
@@ -579,6 +607,7 @@ export type TransactionSelectUpdateManyAndReturn<
     category?: boolean;
     paymentMethod?: boolean;
     date?: boolean;
+    description?: boolean;
     createdAt?: boolean;
     updated?: boolean;
     userId?: boolean;
@@ -594,6 +623,7 @@ export type TransactionSelectScalar = {
   category?: boolean;
   paymentMethod?: boolean;
   date?: boolean;
+  description?: boolean;
   createdAt?: boolean;
   updated?: boolean;
   userId?: boolean;
@@ -609,6 +639,7 @@ export type TransactionOmit<
   | "category"
   | "paymentMethod"
   | "date"
+  | "description"
   | "createdAt"
   | "updated"
   | "userId",
@@ -629,6 +660,7 @@ export type $TransactionPayload<
       category: $Enums.TransactionCategory;
       paymentMethod: $Enums.TransactionPaymentMethod;
       date: Date;
+      description: string | null;
       createdAt: Date;
       updated: Date;
       userId: string;
@@ -1208,6 +1240,7 @@ export interface TransactionFieldRefs {
   readonly category: Prisma.FieldRef<"Transaction", "TransactionCategory">;
   readonly paymentMethod: Prisma.FieldRef<"Transaction", "TransactionPaymentMethod">;
   readonly date: Prisma.FieldRef<"Transaction", "DateTime">;
+  readonly description: Prisma.FieldRef<"Transaction", "String">;
   readonly createdAt: Prisma.FieldRef<"Transaction", "DateTime">;
   readonly updated: Prisma.FieldRef<"Transaction", "DateTime">;
   readonly userId: Prisma.FieldRef<"Transaction", "String">;

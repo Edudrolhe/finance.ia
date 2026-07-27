@@ -6,7 +6,7 @@ import {
   TransactionCategory,
   TransactionPaymentMethod,
   TransactionType,
-} from "@/src/generated/enums";
+} from "@/prisma/generated/enums";
 import { upsertTransactionSchema } from "./schema";
 import { revalidatePath } from "next/cache";
 
@@ -18,6 +18,7 @@ interface UpsertTransactionParams {
   category: string;
   paymentMethod: string;
   date: Date;
+  description?: string;
 }
 
 export const upsertTransaction = async (params: UpsertTransactionParams) => {
@@ -35,6 +36,7 @@ export const upsertTransaction = async (params: UpsertTransactionParams) => {
       category: params.category as TransactionCategory,
       paymentMethod: params.paymentMethod as TransactionPaymentMethod,
       date: params.date,
+      description: params.description ?? null,
       userId,
     },
     create: {
@@ -44,6 +46,7 @@ export const upsertTransaction = async (params: UpsertTransactionParams) => {
       category: params.category as TransactionCategory,
       paymentMethod: params.paymentMethod as TransactionPaymentMethod,
       date: params.date,
+      description: params.description ?? null,
       userId,
     },
   });

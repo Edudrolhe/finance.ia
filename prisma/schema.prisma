@@ -6,7 +6,7 @@
 
 generator client {
   provider = "prisma-client"
-  output   = "../src/generated"
+  output   = "./generated"
 }
 
 datasource db {
@@ -21,6 +21,7 @@ model Transaction {
   category      TransactionCategory
   paymentMethod TransactionPaymentMethod
   date          DateTime
+  description   String?
   createdAt     DateTime                 @default(now())
   updated       DateTime                 @updatedAt
   userId        String
@@ -42,6 +43,7 @@ enum TransactionCategory {
   SALARY
   EDUCATION
   OTHER
+  FRELLA
 }
 
 enum TransactionPaymentMethod {
@@ -52,4 +54,5 @@ enum TransactionPaymentMethod {
   CASH
   PIX
   OTHER
+  BANK_DEPOSIT
 }

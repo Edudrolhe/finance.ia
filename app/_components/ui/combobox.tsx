@@ -29,9 +29,19 @@ function Combobox({
   const selectedOption = options.find((opt) => opt.value === value);
   const triggerRef = React.useRef<HTMLButtonElement>(null);
   const dropdownRef = React.useRef<HTMLDivElement>(null);
+  const [position, setPosition] = React.useState({ top: 0, left: 0, width: 0 });
 
   React.useEffect(() => {
     if (!open) return;
+    const updatePosition = () => {
+      if (triggerRef.current) {
+        const rect = triggerRef.current.getBoundingClientRect();
+        setPosition({ top: rect.bottom + 4, left: rect.left, width: rect.width });
+      }
+    };
+    updatePosition();
+    window.addEventListener("scroll", updatePosition, true);
+    window.addEventListener("resize", updatePosition);
     const handleClickOutside = (e: MouseEvent) => {
       if (
         dropdownRef.current &&
@@ -43,7 +53,11 @@ function Combobox({
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    return () => {
+      window.removeEventListener("scroll", updatePosition, true);
+      window.removeEventListener("resize", updatePosition);
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
   }, [open]);
 
   return (
@@ -66,7 +80,8 @@ function Combobox({
       {open && (
         <div
           ref={dropdownRef}
-          className="bg-popover text-popover-foreground absolute z-50 mt-1 w-full rounded-lg border p-0 shadow-md outline-none"
+          className="bg-popover text-popover-foreground fixed z-50 rounded-lg border p-0 shadow-md outline-none"
+          style={{ top: position.top, left: position.left, width: position.width }}
         >
           <CommandRoot>
             <div className="flex items-center border-b px-3">
@@ -78,7 +93,7 @@ function Combobox({
             </div>
             <CommandList
               id="combobox-list"
-              className="max-h-60 overflow-x-hidden overflow-y-auto p-1"
+              className="max-h-60 scrollbar-auto overflow-x-hidden overflow-y-auto p-1"
             >
               <CommandEmpty className="text-muted-foreground py-6 text-center text-sm">
                 {emptyMessage}
