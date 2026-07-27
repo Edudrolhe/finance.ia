@@ -28,8 +28,8 @@ const DeleteTransactionButton = ({ transactionId }: DeleteTransactionButtonProps
   return (
     <>
       <Button variant="outline" size="sm" onClick={() => setDialogIsOpen(true)}>
-        <TrashIcon className="mr-2" size={14} />
-        Excluir
+        <TrashIcon size={14} />
+        <span className="hidden sm:ml-2 sm:inline">Excluir</span>
       </Button>
       <Dialog open={dialogIsOpen} onOpenChange={setDialogIsOpen}>
         <DialogContent>

@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { ptBR } from "date-fns/locale";
+import { createPortal } from "react-dom";
+import { ptBR } from "react-day-picker/locale";
 import { Calendar as CalendarIcon } from "lucide-react";
 
 import { cn } from "@/app/_lib/utils";
@@ -19,26 +20,29 @@ export const DatePicker = ({ value, onChange }: DatePickerProps) => {
   const [open, setOpen] = React.useState(false);
   const selected = Boolean(value);
   const triggerRef = React.useRef<HTMLButtonElement>(null);
-  const dropdownRef = React.useRef<HTMLDivElement>(null);
-  const [position, setPosition] = React.useState({ top: 0, left: 0 });
+  const [pos, setPos] = React.useState({ top: 0, left: 0 });
 
   React.useEffect(() => {
     if (!open) return;
-    const updatePosition = () => {
-      if (triggerRef.current && dropdownRef.current) {
-        const triggerRect = triggerRef.current.getBoundingClientRect();
-        const dropdownWidth = dropdownRef.current.offsetWidth;
-        const center = triggerRect.left + triggerRect.width / 2 - dropdownWidth / 2;
-        setPosition({ top: triggerRect.bottom + 4, left: Math.max(8, center) });
+    const update = () => {
+      if (triggerRef.current) {
+        const r = triggerRef.current.getBoundingClientRect();
+        const calWidth = 300;
+        const calHeight = 360;
+        const center = r.left + r.width / 2 - calWidth / 2;
+        const top =
+          r.bottom + 4 + calHeight > window.innerHeight ? r.top - calHeight - 4 : r.bottom + 4;
+        setPos({ top, left: Math.max(8, center) });
       }
     };
-    updatePosition();
-    window.addEventListener("scroll", updatePosition, true);
-    window.addEventListener("resize", updatePosition);
+    update();
+    window.addEventListener("scroll", update, true);
+    window.addEventListener("resize", update);
     const handleClickOutside = (e: MouseEvent) => {
+      const el = document.getElementById("datepicker-portal");
       if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(e.target as Node) &&
+        el &&
+        !el.contains(e.target as Node) &&
         triggerRef.current &&
         !triggerRef.current.contains(e.target as Node)
       ) {
@@ -47,8 +51,8 @@ export const DatePicker = ({ value, onChange }: DatePickerProps) => {
     };
     document.addEventListener("mousedown", handleClickOutside);
     return () => {
-      window.removeEventListener("scroll", updatePosition, true);
-      window.removeEventListener("resize", updatePosition);
+      window.removeEventListener("scroll", update, true);
+      window.removeEventListener("resize", update);
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, [open]);
@@ -77,24 +81,26 @@ export const DatePicker = ({ value, onChange }: DatePickerProps) => {
           <span>Selecione uma data...</span>
         )}
       </Button>
-      {open && (
-        <div
-          ref={dropdownRef}
-          className="bg-popover text-popover-foreground fixed z-50 w-auto rounded-lg border p-0 shadow-md"
-          style={{ top: position.top, left: position.left }}
-        >
-          <Calendar
-            mode="single"
-            selected={value}
-            onSelect={(date) => {
-              onChange?.(date as Date | undefined);
-              setOpen(false);
-            }}
-            autoFocus
-            locale={ptBR}
-          />
-        </div>
-      )}
+      {open &&
+        createPortal(
+          <div
+            id="datepicker-portal"
+            className="bg-popover text-popover-foreground fixed z-[100] w-[300px] rounded-lg border p-0 shadow-md"
+            style={{ top: pos.top, left: pos.left }}
+          >
+            <Calendar
+              mode="single"
+              selected={value}
+              onSelect={(date) => {
+                onChange?.(date as Date | undefined);
+                setOpen(false);
+              }}
+              autoFocus
+              locale={ptBR}
+            />
+          </div>,
+          document.body,
+        )}
     </div>
   );
 };

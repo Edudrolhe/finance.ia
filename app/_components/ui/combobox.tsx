@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { createPortal } from "react-dom";
 import { CommandEmpty, CommandInput, CommandItem, CommandList, CommandRoot } from "cmdk";
 import { cn } from "@/app/_lib/utils";
 import { useHoverStyle } from "@/app/_lib/use-hover-style";
@@ -28,24 +29,27 @@ function Combobox({
   const selected = Boolean(value);
   const selectedOption = options.find((opt) => opt.value === value);
   const triggerRef = React.useRef<HTMLButtonElement>(null);
-  const dropdownRef = React.useRef<HTMLDivElement>(null);
-  const [position, setPosition] = React.useState({ top: 0, left: 0, width: 0 });
+  const [pos, setPos] = React.useState({ top: 0, left: 0, width: 0 });
 
   React.useEffect(() => {
     if (!open) return;
-    const updatePosition = () => {
+    const update = () => {
       if (triggerRef.current) {
-        const rect = triggerRef.current.getBoundingClientRect();
-        setPosition({ top: rect.bottom + 4, left: rect.left, width: rect.width });
+        const r = triggerRef.current.getBoundingClientRect();
+        const popupHeight = 300;
+        const top =
+          r.bottom + 4 + popupHeight > window.innerHeight ? r.top - popupHeight - 4 : r.bottom + 4;
+        setPos({ top, left: r.left, width: r.width });
       }
     };
-    updatePosition();
-    window.addEventListener("scroll", updatePosition, true);
-    window.addEventListener("resize", updatePosition);
+    update();
+    window.addEventListener("scroll", update, true);
+    window.addEventListener("resize", update);
     const handleClickOutside = (e: MouseEvent) => {
+      const el = document.getElementById("combobox-portal");
       if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(e.target as Node) &&
+        el &&
+        !el.contains(e.target as Node) &&
         triggerRef.current &&
         !triggerRef.current.contains(e.target as Node)
       ) {
@@ -54,8 +58,8 @@ function Combobox({
     };
     document.addEventListener("mousedown", handleClickOutside);
     return () => {
-      window.removeEventListener("scroll", updatePosition, true);
-      window.removeEventListener("resize", updatePosition);
+      window.removeEventListener("scroll", update, true);
+      window.removeEventListener("resize", update);
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, [open]);
@@ -77,45 +81,47 @@ function Combobox({
         {selectedOption?.label ?? placeholder}
         <ChevronDownIcon className="size-4 shrink-0 opacity-50" />
       </button>
-      {open && (
-        <div
-          ref={dropdownRef}
-          className="bg-popover text-popover-foreground fixed z-50 rounded-lg border p-0 shadow-md outline-none"
-          style={{ top: position.top, left: position.left, width: position.width }}
-        >
-          <CommandRoot>
-            <div className="flex items-center border-b px-3">
-              <SearchIcon className="mr-2 size-4 shrink-0 opacity-50" />
-              <CommandInput
-                placeholder={searchPlaceholder}
-                className="placeholder:text-muted-foreground flex h-10 w-full bg-transparent py-3 text-sm outline-none disabled:cursor-not-allowed disabled:opacity-50"
-              />
-            </div>
-            <CommandList
-              id="combobox-list"
-              className="max-h-60 scrollbar-auto overflow-x-hidden overflow-y-auto p-1"
-            >
-              <CommandEmpty className="text-muted-foreground py-6 text-center text-sm">
-                {emptyMessage}
-              </CommandEmpty>
-              {options.map((option) => (
-                <CommandItem
-                  key={option.value}
-                  value={option.value}
-                  onSelect={(currentValue) => {
-                    onValueChange(currentValue);
-                    setOpen(false);
-                  }}
-                  className="data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground relative flex cursor-default items-center rounded-md px-2 py-1.5 pr-8 text-sm outline-none select-none data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50"
-                >
-                  {option.label}
-                  {option.value === value && <CheckIcon className="absolute right-2 size-4" />}
-                </CommandItem>
-              ))}
-            </CommandList>
-          </CommandRoot>
-        </div>
-      )}
+      {open &&
+        createPortal(
+          <div
+            id="combobox-portal"
+            className="bg-popover text-popover-foreground fixed z-[100] rounded-lg border p-0 shadow-md outline-none"
+            style={{ top: pos.top, left: pos.left, width: pos.width }}
+          >
+            <CommandRoot>
+              <div className="flex items-center border-b px-3">
+                <SearchIcon className="mr-2 size-4 shrink-0 opacity-50" />
+                <CommandInput
+                  placeholder={searchPlaceholder}
+                  className="placeholder:text-muted-foreground flex h-10 w-full bg-transparent py-3 text-sm outline-none disabled:cursor-not-allowed disabled:opacity-50"
+                />
+              </div>
+              <CommandList
+                id="combobox-list"
+                className="max-h-60 scrollbar-auto overflow-x-hidden overflow-y-auto p-1"
+              >
+                <CommandEmpty className="text-muted-foreground py-6 text-center text-sm">
+                  {emptyMessage}
+                </CommandEmpty>
+                {options.map((option) => (
+                  <CommandItem
+                    key={option.value}
+                    value={option.value}
+                    onSelect={(currentValue) => {
+                      onValueChange(currentValue);
+                      setOpen(false);
+                    }}
+                    className="data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground relative flex cursor-default items-center rounded-md px-2 py-1.5 pr-8 text-sm outline-none select-none data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50"
+                  >
+                    {option.label}
+                    {option.value === value && <CheckIcon className="absolute right-2 size-4" />}
+                  </CommandItem>
+                ))}
+              </CommandList>
+            </CommandRoot>
+          </div>,
+          document.body,
+        )}
     </div>
   );
 }

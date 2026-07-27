@@ -14,12 +14,12 @@ export default async function TransactionsPage() {
   return (
     <>
       <Navbar />
-      <div className="space-y-4 p-4 lg:space-y-6 lg:p-6">
+      <div className="mx-auto w-full max-w-7xl space-y-4 p-4 lg:space-y-6 lg:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <h1 className="text-2xl font-bold">Transações</h1>
           <AddTransactionButton />
         </div>
-        <div className="overflow-x-auto">
+        <div className="max-h-[calc(100vh-180px)] overflow-auto">
           <DataTable columns={transactionColumns} data={transactions} />
         </div>
       </div>

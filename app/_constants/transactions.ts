@@ -4,17 +4,6 @@ import {
   TransactionType,
 } from "@/prisma/generated/enums";
 
-export const TRANSACTION_PAYMENT_METHOD_ICONS = {
-  [TransactionPaymentMethod.CREDIT_CARD]: "credit-card.svg",
-  [TransactionPaymentMethod.DEBIT_CARD]: "debit-card.svg",
-  [TransactionPaymentMethod.BANK_TRANSFER]: "bank-transfer.svg",
-  [TransactionPaymentMethod.BANK_SLIP]: "bank-slip.svg",
-  [TransactionPaymentMethod.CASH]: "money.svg",
-  [TransactionPaymentMethod.PIX]: "pix.svg",
-  [TransactionPaymentMethod.OTHER]: "other.svg",
-  [TransactionPaymentMethod.BANK_DEPOSIT]: "bank-deposit.svg",
-};
-
 export const TRANSACTION_CATEGORY_LABELS = {
   EDUCATION: "Educação",
   ENTERTAINMENT: "Entretenimento",
@@ -86,6 +75,77 @@ export const TRANSACTION_PAYMENT_METHOD_OPTIONS = [
   {
     value: TransactionPaymentMethod.BANK_DEPOSIT,
     label: TRANSACTION_PAYMENT_METHOD_LABELS[TransactionPaymentMethod.BANK_DEPOSIT],
+  },
+];
+
+export const NAME_AUTO_SUGGEST = [
+  {
+    keywords: ["uber", "taxi", "99"],
+    paymentMethod: TransactionPaymentMethod.PIX,
+    type: TransactionType.EXPENSE,
+    category: TransactionCategory.TRANSPORTATION,
+  },
+  {
+    keywords: ["ifood", "rappi"],
+    paymentMethod: TransactionPaymentMethod.PIX,
+    type: TransactionType.EXPENSE,
+    category: TransactionCategory.FOOD,
+  },
+  {
+    keywords: ["netflix", "spotify", "amazon prime", "disney", "hbo", "apple tv"],
+    paymentMethod: TransactionPaymentMethod.CREDIT_CARD,
+    type: TransactionType.EXPENSE,
+    category: TransactionCategory.ENTERTAINMENT,
+  },
+  {
+    keywords: ["aluguel"],
+    paymentMethod: TransactionPaymentMethod.BANK_TRANSFER,
+    type: TransactionType.EXPENSE,
+    category: TransactionCategory.HOUSING,
+  },
+  {
+    keywords: ["salário", "salario", "freela"],
+    paymentMethod: TransactionPaymentMethod.PIX,
+    type: TransactionType.DEPOSIT,
+    category: TransactionCategory.SALARY,
+  },
+  {
+    keywords: ["frella"],
+    paymentMethod: TransactionPaymentMethod.PIX,
+    type: TransactionType.DEPOSIT,
+    category: TransactionCategory.FRELLA,
+  },
+  {
+    keywords: ["luz", "enel", "água", "agua", "gás", "gas", "internet", "claro", "vivo"],
+    paymentMethod: TransactionPaymentMethod.BANK_SLIP,
+    type: TransactionType.EXPENSE,
+    category: TransactionCategory.UTILITIES,
+  },
+  {
+    keywords: ["gasolina", "posto", "shell", "ipiranga", "combustível", "combustivel"],
+    paymentMethod: TransactionPaymentMethod.DEBIT_CARD,
+    type: TransactionType.EXPENSE,
+    category: TransactionCategory.TRANSPORTATION,
+  },
+  {
+    keywords: [
+      "supermercado",
+      "mercado",
+      "carrefour",
+      "pão de açúcar",
+      "pao de acucar",
+      "extra",
+      "feira",
+    ],
+    paymentMethod: TransactionPaymentMethod.DEBIT_CARD,
+    type: TransactionType.EXPENSE,
+    category: TransactionCategory.FOOD,
+  },
+  {
+    keywords: ["farmácia", "farmacia", "drogasil", "droga raio", "droga raia"],
+    paymentMethod: TransactionPaymentMethod.DEBIT_CARD,
+    type: TransactionType.EXPENSE,
+    category: TransactionCategory.HEALTH,
   },
 ];
 

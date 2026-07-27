@@ -81,9 +81,7 @@ const AiReportButton = ({ month, hasPremiumPlan }: AiReportButtonProps) => {
             </DialogHeader>
             <DialogFooter>
               <DialogClose render={<Button variant="ghost" />}>Cancelar</DialogClose>
-              <Button nativeButton={false} render={<Link href="/subscription" />}>
-                Assinar plano premium
-              </Button>
+              <Button render={<Link href="/subscription" />}>Assinar plano premium</Button>
             </DialogFooter>
           </>
         )}

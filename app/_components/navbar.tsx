@@ -1,42 +1,87 @@
 "use client";
 
-import { UserButton } from "@clerk/nextjs";
+import { UserButton, useClerk } from "@clerk/nextjs";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
+import { MenuIcon, XIcon, LogOutIcon } from "lucide-react";
 
 const Navbar = () => {
   const pathname = usePathname();
+  const { signOut } = useClerk();
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const links = [
+    { href: "/", label: "Dashboard" },
+    { href: "/transactions", label: "Transações" },
+    { href: "/subscription", label: "Assinatura" },
+  ];
+
   return (
-    <nav className="flex flex-wrap items-center justify-between gap-4 border-b border-solid px-4 py-4 lg:px-8">
-      {/* ESQUERDA */}
-      <div className="flex items-center gap-4 lg:gap-10">
-        <Image src="/logo.png" width={173} height={39} alt="Finance AI" />
-        <Link
-          href="/"
-          className={pathname === "/" ? "text-primary font-bold" : "text-muted-foreground"}
-        >
-          Dashboard
-        </Link>
-        <Link
-          href="/transactions"
-          className={
-            pathname === "/transactions" ? "text-primary font-bold" : "text-muted-foreground"
-          }
-        >
-          Transações
-        </Link>
-        <Link
-          href="/subscription"
-          className={
-            pathname === "/subscription" ? "text-primary font-bold" : "text-muted-foreground"
-          }
-        >
-          Assinatura
-        </Link>
+    <nav className="border-b border-solid px-4 py-4 lg:px-8">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-4 lg:gap-10">
+          <Link href="/" onClick={() => setMenuOpen(false)}>
+            <Image src="/logo.png" width={173} height={39} alt="Finance AI" />
+          </Link>
+          <div className="hidden items-center gap-4 lg:flex lg:gap-10">
+            {links.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={
+                  pathname === link.href ? "text-primary font-bold" : "text-muted-foreground"
+                }
+              >
+                {link.label}
+              </Link>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <span className="hidden lg:inline">
+            <UserButton showName />
+          </span>
+          <button
+            onClick={() => setMenuOpen(!menuOpen)}
+            className="ml-2 flex size-9 items-center justify-center rounded-lg border lg:hidden"
+          >
+            {menuOpen ? <XIcon size={18} /> : <MenuIcon size={18} />}
+          </button>
+        </div>
       </div>
-      {/* DIREITA */}
-      <UserButton showName />
+
+      {menuOpen && (
+        <div className="mt-4 flex flex-col gap-1 border-t pt-4 lg:hidden">
+          <div className="mb-2 flex items-center gap-3 border-b px-3 pb-4">
+            <UserButton />
+            <span className="text-muted-foreground text-sm">Sua conta</span>
+          </div>
+          {links.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              onClick={() => setMenuOpen(false)}
+              className={
+                pathname === link.href
+                  ? "text-primary rounded-md px-3 py-2 font-bold"
+                  : "text-muted-foreground hover:text-foreground rounded-md px-3 py-2"
+              }
+            >
+              {link.label}
+            </Link>
+          ))}
+          <button
+            onClick={() => signOut()}
+            className="text-muted-foreground hover:text-foreground mt-2 flex items-center gap-2 rounded-md border-t px-3 py-2 pt-4"
+          >
+            <LogOutIcon size={16} />
+            Sair
+          </button>
+        </div>
+      )}
     </nav>
   );
 };

@@ -18,7 +18,7 @@ const SummaryCards = async ({
   userCanAddTransaction,
 }: SummaryCards) => {
   return (
-    <div className="space-y-4 lg:space-y-6">
+    <div className="space-y-6">
       {/* PRIMEIRO CARD */}
 
       <SummaryCard
@@ -30,19 +30,19 @@ const SummaryCards = async ({
       />
 
       {/* OUTROS CARDS */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:gap-6">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-6">
         <SummaryCard
-          icon={<PiggyBankIcon size={16} />}
+          icon={<PiggyBankIcon size={16} className="text-white" />}
           title="Investido"
           amount={investmentsTotal}
         />
         <SummaryCard
-          icon={<TrendingUpIcon size={16} className="text-primary" />}
+          icon={<TrendingUpIcon size={16} className="text-accent" />}
           title="Receita"
           amount={depositsTotal}
         />
         <SummaryCard
-          icon={<TrendingDownIcon size={16} className="text-red-500" />}
+          icon={<TrendingDownIcon size={16} className="text-destructive" />}
           title="Despesas"
           amount={expensesTotal}
         />

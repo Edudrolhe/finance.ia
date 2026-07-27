@@ -1,9 +1,11 @@
+import { TransactionCategory, TransactionType } from "@/prisma/generated/enums";
+
+export type TransactionPercentagePerType = {
+  [key in TransactionType]: number;
+};
+
 export interface TotalExpensePerCategory {
-  category: string;
+  category: TransactionCategory;
   totalAmount: number;
   percentageOfTotal: number;
-}
-
-export interface TransactionPercentagePerType {
-  [key: string]: number;
 }

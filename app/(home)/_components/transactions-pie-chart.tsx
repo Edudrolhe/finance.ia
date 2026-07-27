@@ -15,17 +15,20 @@ import { PiggyBankIcon, TrendingDownIcon, TrendingUpIcon } from "lucide-react";
 import PercentageItem from "./percentage-item";
 
 const chartConfig = {
-  [TransactionType.INVESTMENT]: {
-    label: "Investido",
-    color: "#FFFFFF",
+  amount: {
+    label: "Valor",
   },
   [TransactionType.DEPOSIT]: {
     label: "Receita",
-    color: "#55B02E",
+    color: "var(--color-accent)",
   },
   [TransactionType.EXPENSE]: {
     label: "Despesas",
-    color: "#E93030",
+    color: "var(--color-destructive)",
+  },
+  [TransactionType.INVESTMENT]: {
+    label: "Investido",
+    color: "white",
   },
 } satisfies ChartConfig;
 
@@ -46,42 +49,48 @@ const TransactionsPieChart = ({
     {
       type: TransactionType.DEPOSIT,
       amount: depositsTotal,
-      fill: "#55B02E",
+      fill: "var(--color-DEPOSIT)",
     },
     {
       type: TransactionType.EXPENSE,
       amount: expensesTotal,
-      fill: "#E93030",
+      fill: "var(--color-EXPENSE)",
     },
     {
       type: TransactionType.INVESTMENT,
       amount: investmentsTotal,
-      fill: "#FFFFFF",
+      fill: "var(--color-INVESTMENT)",
     },
   ];
   return (
     <Card className="flex flex-col p-6">
       <CardContent className="flex-1 pb-0">
-        <ChartContainer config={chartConfig} className="mx-auto aspect-square max-h-[250px]">
+        <ChartContainer config={chartConfig} className="mx-auto aspect-square max-h-62.5">
           <PieChart>
             <ChartTooltip cursor={false} content={<ChartTooltipContent hideLabel />} />
-            <Pie data={chartData} dataKey="amount" nameKey="type" innerRadius={60} />
+            <Pie
+              data={chartData}
+              dataKey="amount"
+              nameKey="type"
+              innerRadius={50}
+              outerRadius={80}
+            />
           </PieChart>
         </ChartContainer>
 
         <div className="space-y-3">
           <PercentageItem
-            icon={<TrendingUpIcon size={16} className="text-primary" />}
+            icon={<TrendingUpIcon size={16} className="text-accent" />}
             title="Receita"
             value={typesPercentage[TransactionType.DEPOSIT]}
           />
           <PercentageItem
-            icon={<TrendingDownIcon size={16} className="text-red-500" />}
+            icon={<TrendingDownIcon size={16} className="text-destructive" />}
             title="Despesas"
             value={typesPercentage[TransactionType.EXPENSE]}
           />
           <PercentageItem
-            icon={<PiggyBankIcon size={16} />}
+            icon={<PiggyBankIcon size={16} className="text-white" />}
             title="Investido"
             value={typesPercentage[TransactionType.INVESTMENT]}
           />

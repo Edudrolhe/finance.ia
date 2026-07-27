@@ -12,7 +12,7 @@ export function useHoverStyle() {
     style.textContent = `
       input[data-hover-red]:hover,
       button[data-hover-red]:hover {
-        border-color: #ea2804 !important;
+        border-color: oklch(58.6% 0.253 17.585) !important;
       }
     `;
     document.head.appendChild(style);

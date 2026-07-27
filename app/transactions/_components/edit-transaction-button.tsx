@@ -16,8 +16,8 @@ const EditTransactionButton = ({ transaction }: EditTransactionButtonProps) => {
   return (
     <>
       <Button variant="outline" size="sm" onClick={() => setDialogIsOpen(true)}>
-        <PencilIcon className="mr-2" size={14} />
-        Editar
+        <PencilIcon size={14} />
+        <span className="hidden sm:ml-2 sm:inline">Editar</span>
       </Button>
       <UpsertTransactionDialog
         isOpen={dialogIsOpen}

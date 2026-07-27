@@ -15,6 +15,7 @@ import { Input } from "./ui/input";
 import { MoneyInput } from "./money-input";
 import { Combobox } from "./ui/combobox";
 import {
+  NAME_AUTO_SUGGEST,
   TRANSACTION_CATEGORY_OPTIONS,
   TRANSACTION_PAYMENT_METHOD_OPTIONS,
   TRANSACTION_TYPE_OPTIONS,
@@ -79,6 +80,22 @@ const UpsertTransactionDialog = ({
     }
   }, [isOpen, form, defaults]);
 
+  const isUpdate = Boolean(transactionId);
+
+  const name = form.watch("name");
+  React.useEffect(() => {
+    if (!name || isUpdate) return;
+    const lowerName = name.toLowerCase();
+    for (const suggest of NAME_AUTO_SUGGEST) {
+      if (suggest.keywords.some((kw) => lowerName.includes(kw))) {
+        form.setValue("paymentMethod", suggest.paymentMethod);
+        form.setValue("type", suggest.type);
+        form.setValue("category", suggest.category);
+        return;
+      }
+    }
+  }, [name, form, isUpdate]);
+
   const onSubmit = async (data: FormSchema) => {
     try {
       await upsertTransaction({ ...data, id: transactionId });
@@ -90,8 +107,6 @@ const UpsertTransactionDialog = ({
     }
   };
 
-  const isUpdate = Boolean(transactionId);
-
   return (
     <Dialog
       open={isOpen}
@@ -102,14 +117,14 @@ const UpsertTransactionDialog = ({
         }
       }}
     >
-      <DialogContent>
+      <DialogContent className="max-w-[calc(100%-2rem)] sm:max-w-md md:max-w-lg">
         <DialogHeader>
           <DialogTitle>{isUpdate ? "Atualizar" : "Criar"} transação</DialogTitle>
           <DialogDescription>Insira as informações abaixo</DialogDescription>
         </DialogHeader>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <FormField
               control={form.control}
               name="name"

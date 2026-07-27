@@ -7,6 +7,7 @@ import ExpensesPerCategory from "./_components/expenses-per-category";
 import LastTransactions from "./_components/last-transactions";
 import AiReportButton from "./_components/ai-report-button";
 import TimeSelect from "./_components/time-select";
+import AutoRefresh from "./_components/auto-refresh";
 import { getDashboard } from "../_data/get-dashboard";
 
 export default async function Home({
@@ -21,7 +22,11 @@ export default async function Home({
 
   const { month } = await searchParams;
   const currentMonth = new Date().getMonth() + 1;
-  const monthParam = month ?? String(currentMonth).padStart(2, "0");
+  const monthParam = String(currentMonth).padStart(2, "0");
+
+  if (!month) {
+    redirect(`/?month=${monthParam}`);
+  }
 
   const [dashboard, clerk] = await Promise.all([getDashboard(monthParam), clerkClient()]);
 
@@ -31,7 +36,8 @@ export default async function Home({
   return (
     <>
       <Navbar />
-      <div className="flex flex-col space-y-4 p-4 lg:space-y-6 lg:p-6">
+      <AutoRefresh />
+      <div className="mx-auto flex w-full max-w-7xl flex-col space-y-4 p-4 lg:space-y-6 lg:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <h1 className="text-2xl font-bold">Dashboard</h1>
           <div className="flex items-center gap-3">
@@ -40,7 +46,7 @@ export default async function Home({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 lg:gap-6 xl:grid-cols-[2fr_1fr]">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[2fr_1fr] lg:gap-6">
           <div className="flex flex-col gap-4 lg:gap-6">
             <SummaryCards
               month={monthParam}

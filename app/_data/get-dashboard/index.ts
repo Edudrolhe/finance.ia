@@ -1,108 +1,90 @@
-import { prisma } from "@/app/_lib/prisma";
+import { db } from "@/app/_lib/prisma";
+import { TransactionType } from "@/prisma/generated/enums";
 import { TotalExpensePerCategory, TransactionPercentagePerType } from "./types";
+import { auth } from "@clerk/nextjs/server";
 
-export interface GetDashboardData {
-  balance: number;
-  depositsTotal: number;
-  investmentsTotal: number;
-  expensesTotal: number;
-  typesPercentage: TransactionPercentagePerType;
-  totalExpensePerCategory: TotalExpensePerCategory[];
-  lastTransactions: {
-    id: string;
-    name: string;
-    type: string;
-    amount: number;
-    category: string;
-    paymentMethod: string;
-    date: Date;
-    description: string | null;
-  }[];
-}
-
-export async function getDashboard(month: string): Promise<GetDashboardData> {
+export const getDashboard = async (month: string) => {
+  const { userId } = await auth();
+  if (!userId) {
+    throw new Error("Unauthorized");
+  }
+  const year = new Date().getFullYear();
   const where = {
+    userId,
     date: {
-      gte: new Date(`2026-${month}-01`),
-      lt: new Date(`2026-${month}-31`),
+      gte: new Date(`${year}-${month}-01`),
+      lt: new Date(`${year}-${month}-31`),
     },
   };
-
-  const depositsTotal =
+  const depositsTotal = Number(
     (
-      await prisma.transaction.aggregate({
+      await db.transaction.aggregate({
         where: { ...where, type: "DEPOSIT" },
         _sum: { amount: true },
       })
-    )._sum.amount ?? 0;
-
-  const investmentsTotal =
+    )?._sum?.amount,
+  );
+  const investmentsTotal = Number(
     (
-      await prisma.transaction.aggregate({
+      await db.transaction.aggregate({
         where: { ...where, type: "INVESTMENT" },
         _sum: { amount: true },
       })
-    )._sum.amount ?? 0;
-
-  const expensesTotal =
+    )?._sum?.amount,
+  );
+  const expensesTotal = Number(
     (
-      await prisma.transaction.aggregate({
+      await db.transaction.aggregate({
         where: { ...where, type: "EXPENSE" },
         _sum: { amount: true },
       })
-    )._sum.amount ?? 0;
-
-  const balance = Number(depositsTotal) - Number(expensesTotal);
-
-  const transactionsTotal =
-    Number(depositsTotal) + Number(expensesTotal) + Number(investmentsTotal);
+    )?._sum?.amount,
+  );
+  const balance = depositsTotal - investmentsTotal - expensesTotal;
+  const transactionsTotal = Number(
+    (
+      await db.transaction.aggregate({
+        where,
+        _sum: { amount: true },
+      })
+    )._sum.amount,
+  );
+  const safePercent = (value: number, total: number) =>
+    total > 0 ? Math.round((value / total) * 100) : 0;
 
   const typesPercentage: TransactionPercentagePerType = {
-    DEPOSIT:
-      transactionsTotal > 0 ? Math.round((Number(depositsTotal) / transactionsTotal) * 100) : 0,
-    EXPENSE:
-      transactionsTotal > 0 ? Math.round((Number(expensesTotal) / transactionsTotal) * 100) : 0,
-    INVESTMENT:
-      transactionsTotal > 0 ? Math.round((Number(investmentsTotal) / transactionsTotal) * 100) : 0,
+    [TransactionType.DEPOSIT]: safePercent(depositsTotal, transactionsTotal),
+    [TransactionType.EXPENSE]: safePercent(expensesTotal, transactionsTotal),
+    [TransactionType.INVESTMENT]: safePercent(investmentsTotal, transactionsTotal),
   };
-
-  const expenses = await prisma.transaction.findMany({
-    where: { ...where, type: "EXPENSE" },
-  });
-
-  const totalExpense = expenses.reduce((acc, exp) => acc + Number(exp.amount), 0);
-
-  const expensesByCategory = expenses.reduce<Record<string, number>>((acc, exp) => {
-    acc[exp.category] = (acc[exp.category] || 0) + Number(exp.amount);
-    return acc;
-  }, {});
-
-  const totalExpensePerCategory: TotalExpensePerCategory[] = Object.entries(expensesByCategory).map(
-    ([category, totalAmount]) => ({
-      category,
-      totalAmount,
-      percentageOfTotal: totalExpense > 0 ? Math.round((totalAmount / totalExpense) * 100) : 0,
-    }),
-  );
-
-  const lastTransactions = (
-    await prisma.transaction.findMany({
-      where,
-      orderBy: { date: "desc" },
-      take: 15,
+  const totalExpensePerCategory: TotalExpensePerCategory[] = (
+    await db.transaction.groupBy({
+      by: ["category"],
+      where: {
+        ...where,
+        type: TransactionType.EXPENSE,
+      },
+      _sum: {
+        amount: true,
+      },
     })
-  ).map((t) => ({
-    ...t,
-    amount: Number(t.amount),
+  ).map((category) => ({
+    category: category.category,
+    totalAmount: Number(category._sum.amount),
+    percentageOfTotal: safePercent(Number(category._sum.amount), expensesTotal),
   }));
-
+  const lastTransactions = await db.transaction.findMany({
+    where,
+    orderBy: { date: "desc" },
+    take: 15,
+  });
   return {
-    balance: Number(balance),
-    depositsTotal: Number(depositsTotal),
-    investmentsTotal: Number(investmentsTotal),
-    expensesTotal: Number(expensesTotal),
+    balance,
+    depositsTotal,
+    investmentsTotal,
+    expensesTotal,
     typesPercentage,
     totalExpensePerCategory,
-    lastTransactions,
+    lastTransactions: JSON.parse(JSON.stringify(lastTransactions)),
   };
-}
+};
