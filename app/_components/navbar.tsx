@@ -3,17 +3,24 @@
 import { UserButton, useClerk } from "@clerk/nextjs";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { MenuIcon, XIcon, LogOutIcon } from "lucide-react";
 
 const Navbar = () => {
   const pathname = usePathname();
+  const router = useRouter();
   const { signOut } = useClerk();
   const [menuOpen, setMenuOpen] = useState(false);
 
+  const handleSignOut = async () => {
+    await signOut();
+    router.push("/login");
+  };
+
   const links = [
     { href: "/", label: "Dashboard" },
+    { href: "/chat", label: "Chat IA" },
     { href: "/transactions", label: "Transações" },
     { href: "/subscription", label: "Assinatura" },
   ];
@@ -23,7 +30,14 @@ const Navbar = () => {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4 lg:gap-10">
           <Link href="/" onClick={() => setMenuOpen(false)}>
-            <Image src="/logo.png" width={173} height={39} alt="Finance AI" />
+            <Image
+              src="/logo-novo.png"
+              width={173}
+              height={39}
+              alt="Finance AI"
+              loading="eager"
+              priority
+            />
           </Link>
           <div className="hidden items-center gap-4 lg:flex lg:gap-10">
             {links.map((link) => (
@@ -74,7 +88,7 @@ const Navbar = () => {
             </Link>
           ))}
           <button
-            onClick={() => signOut()}
+            onClick={handleSignOut}
             className="text-muted-foreground hover:text-foreground mt-2 flex items-center gap-2 rounded-md border-t px-3 py-2 pt-4"
           >
             <LogOutIcon size={16} />

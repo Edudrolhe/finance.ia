@@ -1,36 +1,96 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Finance AI
+
+Plataforma de gestão financeira pessoal. Dashboard interativo, relatórios inteligentes, chat financeiro e assinatura premium via Stripe.
+
+## Tech Stack
+
+### Frontend
+| Tecnologia | Versão |
+|---|---|
+| **Framework** | Next.js 16 (App Router, Turbopack) |
+| **Linguagem** | TypeScript 5 |
+| **UI / Componentes** | React 19, Base UI, shadcn/ui |
+| **Estilização** | Tailwind CSS 4, tw-animate-css |
+| **Gráficos** | Recharts |
+| **Formulários** | react-hook-form + Zod |
+| **Tabelas** | TanStack Table |
+| **Ícones** | Lucide React |
+| **Datas** | date-fns |
+| **Markdown** | react-markdown |
+
+### Backend / Infra
+| Tecnologia | Função |
+|---|---|
+| **ORM** | Prisma 7 (PostgreSQL) |
+| **Banco** | Neon (PostgreSQL serverless) |
+| **Autenticação** | Clerk |
+| **Pagamentos** | Stripe (Checkout + Webhooks) |
+| **Hospedagem** | Vercel (Production) |
+| **Print PDF** | html2pdf.js / window.print() |
+
+## Funcionalidades
+
+- **Dashboard**: Resumo financeiro com saldo, receitas, despesas e investimentos
+- **Transações**: CRUD completo com categorias e métodos de pagamento
+- **Relatório IA**: Geração de relatório financeiro automatizado com dados reais
+- **Chat IA**: Assistente financeiro que responde perguntas sobre seus dados
+- **Assinatura Premium**: Planos via Stripe (Básico grátis · Premium R$19/mês)
+- **Exportar PDF**: Relatórios exportáveis para salvar no computador
+
+## Design System
+
+- **Cores**: Tema escuro · Primário roxo (`oklch(52% 0.25 280)`) · Destrutivo vermelho
+- **Tipografia**: Mulish (Google Fonts)
+- **Componentes**: Base UI + shadcn/ui com layout responsivo
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
+# Instalar dependências
+npm install
+
+# Iniciar dev server
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+
+# Build production
+npm run build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Ambiente
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Copie `.env` e configure:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Variável | Descrição |
+|---|---|
+| `DATABASE_URL` | Neon PostgreSQL |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Clerk publishable key |
+| `CLERK_SECRET_KEY` | Clerk secret key |
+| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Stripe publishable key |
+| `STRIPE_SECRET_KEY` | Stripe secret key |
+| `STRIPE_WEBHOOK_SECRET` | Stripe webhook signing secret |
+| `NEXT_PUBLIC_APP_URL` | URL da aplicação |
 
-## Learn More
+## Deploy
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npx vercel --prod
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Estrutura
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+app/
+├── (home)/       → Dashboard, resumo financeiro
+├── _actions/     → Server Actions (chat, relatório)
+├── _components/  → Componentes compartilhados
+├── _data/        → Data fetching
+├── _lib/         → Config (stripe, prisma)
+├── api/          → API Routes (stripe, webhook, debug)
+├── chat/         → Chat IA
+├── login/        → Autenticação
+├── subscription/ → Planos e assinatura
+└── transactions/ → Gerenciamento de transações
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+prisma/
+└── schema.prisma → Modelo de dados (Transaction)
+```

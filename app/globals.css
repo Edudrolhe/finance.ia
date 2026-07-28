@@ -9,22 +9,22 @@
   --color-card-foreground: hsl(var(--card-foreground));
   --color-popover: hsl(var(--popover));
   --color-popover-foreground: hsl(var(--popover-foreground));
-  --color-primary: oklch(58.6% 0.253 17.585);
+  --color-primary: oklch(52% 0.25 280);
   --color-primary-foreground: oklch(98.5% 0.002 247.839);
-  --color-secondary: oklch(55.8% 0.288 302.321);
+  --color-secondary: oklch(62% 0.22 15);
   --color-secondary-foreground: oklch(98.5% 0.002 247.839);
   --color-muted: hsl(var(--muted));
   --color-muted-foreground: hsl(var(--muted-foreground));
-  --color-accent: oklch(55.8% 0.288 302.321);
+  --color-accent: oklch(62% 0.22 15);
   --color-accent-foreground: oklch(98.5% 0.002 247.839);
-  --color-destructive: oklch(58.6% 0.253 17.585);
+  --color-destructive: oklch(52% 0.25 280);
   --color-destructive-foreground: hsl(var(--destructive-foreground));
   --color-border: hsl(var(--border));
   --color-input: hsl(var(--input));
-  --color-ring: oklch(58.6% 0.253 17.585);
+  --color-ring: oklch(52% 0.25 280);
   --radius-radius: var(--radius);
-  --color-chart-1: oklch(58.6% 0.253 17.585);
-  --color-chart-2: oklch(55.8% 0.288 302.321);
+  --color-chart-1: oklch(52% 0.25 280);
+  --color-chart-2: oklch(62% 0.22 15);
   --color-chart-3: hsl(var(--chart-3));
   --color-chart-4: hsl(var(--chart-4));
   --color-chart-5: hsl(var(--chart-5));
@@ -86,4 +86,8 @@ body {
   body {
     @apply h-full bg-background text-foreground;
   }
+}
+
+.cl-internal-1q6zc1p {
+  display: none !important;
 }

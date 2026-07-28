@@ -14,7 +14,7 @@ export default async function LoginPage() {
       {/* ESQUERDA */}
       <div className="mx-auto flex h-full max-w-137.5 flex-col items-center justify-center px-6 py-8 text-center lg:p-8">
         <Image
-          src="/logo.png"
+          src="/logo-novo.png"
           width={173}
           height={39}
           alt="Finance AI"
@@ -37,7 +37,7 @@ export default async function LoginPage() {
       {/* DIREITA */}
       <div className="relative hidden h-full w-full lg:block">
         <Image
-          src="/login.png"
+          src="/login-novo.png"
           alt="Faça login"
           fill
           sizes="50vw"

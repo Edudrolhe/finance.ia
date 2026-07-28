@@ -2,63 +2,201 @@
 
 import { db } from "@/app/_lib/prisma";
 import { auth, clerkClient } from "@clerk/nextjs/server";
-import OpenAI from "openai";
 import { GenerateAiReportSchema, generateAiReportSchema } from "./schema";
 
-const DUMMY_REPORT =
-  '### Relatório de Finanças Pessoais\n\n#### Resumo Geral das Finanças\nAs transações listadas foram analisadas e as seguintes informações foram extraídas para oferecer insights sobre suas finanças:\n\n- **Total de despesas:** R$ 19.497,56\n- **Total de investimentos:** R$ 14.141,47\n- **Total de depósitos/correntes:** R$ 10.100,00 (considerando depósitos de salário e outros)\n- **Categoria de maior despesa:** Alimentação\n\n#### Análise por Categoria\n\n1. **Alimentação:** R$ 853,76\n2. **Transporte:** R$ 144,05\n3. **Entretenimento:** R$ 143,94\n4. **Outras despesas:** R$ 17.828,28 (inclui categorias como saúde, educação, habitação)\n\n#### Tendências e Insights\n- **Despesas Elevadas em Alimentação:** A categoria de alimentação representa uma parte significativa de suas despesas, com um total de R$ 853,76 nos últimos meses. É importante monitorar essa categoria para buscar economia.\n  \n- **Despesas Variáveis:** Outros tipos de despesas, como entretenimento e transporte, também se acumulam ao longo do mês. Identificar dias em que se gasta mais pode ajudar a diminuir esses custos.\n  \n- **Investimentos:** Você fez investimentos significativos na ordem de R$ 14.141,47. Isso é um bom sinal para a construção de patrimônio e aumento de sua segurança financeira no futuro.\n  \n- **Categorização das Despesas:** Há uma série de despesas listadas como "OUTRA", que podem ser reavaliadas. Classificar essas despesas pode ajudar a ter um controle melhor das finanças.\n\n#### Dicas para Melhorar Sua Vida Financeira\n\n1. **Crie um Orçamento Mensal:** Defina um limite de gastos para cada categoria. Isso ajuda a evitar gastos excessivos em áreas como alimentação e entretenimento.\n\n2. **Reduza Gastos com Alimentação:** Considere cozinhar em casa com mais frequência, planejar refeições e usar listas de compras para evitar compras impulsivas.\n\n3. **Revise Despesas Recorrentes:** Dê uma olhada nas suas despesas fixas (como saúde e educação) para verificar se estão adequadas às suas necessidades e se há espaço para redução.\n\n4. **Estabeleça Metas de Poupança:** Com base em seus depósitos e investimentos, estabeleça metas específicas para economizar uma porcentagem do seu rendimento mensal. Estimar quanto você pode economizar pode ajudar a garantir uma reserva de emergência.\n\n5. **Diminua os Gastos com Entretenimento:** Planeje lazer de forma que não exceda seu orçamento, busque opções gratuitas ou de baixo custo. Lembre-se de que entretenimento também pode ser feito em casa.\n\n6. **Reavalie Seus Investimentos:** Certifique-se de que seus investimentos estejam alinhados com seus objetivos financeiros a curto e longo prazo. Pesquise alternativas que podem oferecer melhor retorno.\n\n7. **Acompanhe Suas Finanças Regularmente:** Use aplicativos de gerenciamento financeiro para controlar suas despesas e receitas, ajudando você a manter-se informado sobre sua saúde financeira.\n\n#### Conclusão\nMelhorar sua vida financeira é um processo contínuo que envolve planejamento, monitoramento e ajustes regulares. Com as análises e as sugestões acima, você pode começar a tomar decisões financeiras mais estratégicas para alcançar seus objetivos. Lembre-se que cada real economizado é um passo a mais em direção à segurança financeira!';
+type CategoryKey =
+  | "HOUSING"
+  | "TRANSPORTATION"
+  | "FOOD"
+  | "ENTERTAINMENT"
+  | "HEALTH"
+  | "EDUCATION"
+  | "OTHER"
+  | "SALARY"
+  | "FREELANCE"
+  | "BANK_DEPOSIT"
+  | "FIXED_INCOME"
+  | "VARIABLE_INCOME"
+  | "STOCKS"
+  | "CRYPTO"
+  | "REAL_STATE";
+
+const categoryNames: Record<CategoryKey, string> = {
+  HOUSING: "Moradia",
+  TRANSPORTATION: "Transporte",
+  FOOD: "Alimentação",
+  ENTERTAINMENT: "Entretenimento",
+  HEALTH: "Saúde",
+  EDUCATION: "Educação",
+  OTHER: "Outras",
+  SALARY: "Salário",
+  FREELANCE: "Freelance",
+  BANK_DEPOSIT: "Depósito Bancário",
+  FIXED_INCOME: "Renda Fixa",
+  VARIABLE_INCOME: "Renda Variável",
+  STOCKS: "Ações",
+  CRYPTO: "Criptomoedas",
+  REAL_STATE: "Imóveis",
+};
+
+function formatBRL(value: number): string {
+  return value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
+
+function generateReport(
+  month: string,
+  transactions: {
+    amount: number;
+    type: string;
+    category: string;
+    date: Date;
+  }[],
+): string {
+  const monthNames = [
+    "Janeiro",
+    "Fevereiro",
+    "Março",
+    "Abril",
+    "Maio",
+    "Junho",
+    "Julho",
+    "Agosto",
+    "Setembro",
+    "Outubro",
+    "Novembro",
+    "Dezembro",
+  ];
+  const monthName = monthNames[Number(month) - 1];
+
+  const incomes = transactions.filter((t) => t.type === "DEPOSIT");
+  const expenses = transactions.filter((t) => t.type === "EXPENSE");
+  const investments = transactions.filter((t) => t.type === "INVESTMENT");
+
+  const totalIncome = incomes.reduce((s, t) => s + Number(t.amount), 0);
+  const totalExpense = expenses.reduce((s, t) => s + Number(t.amount), 0);
+  const totalInvestment = investments.reduce((s, t) => s + Number(t.amount), 0);
+  const balance = totalIncome - totalExpense - totalInvestment;
+
+  const expenseByCategory: Record<string, number> = {};
+  for (const t of expenses) {
+    const cat = categoryNames[t.category as CategoryKey] || t.category;
+    expenseByCategory[cat] = (expenseByCategory[cat] || 0) + Number(t.amount);
+  }
+
+  const sortedExpenseCategories = Object.entries(expenseByCategory).sort((a, b) => b[1] - a[1]);
+  const biggestCategory = sortedExpenseCategories[0];
+
+  const investmentByType: Record<string, number> = {};
+  for (const t of investments) {
+    const cat = categoryNames[t.category as CategoryKey] || t.category;
+    investmentByType[cat] = (investmentByType[cat] || 0) + Number(t.amount);
+  }
+
+  let report = `### Relatório Financeiro - ${monthName}\n\n`;
+
+  report += `#### Resumo Geral\n\n`;
+  report += `- **Receitas:** ${formatBRL(totalIncome)}\n`;
+  report += `- **Despesas:** ${formatBRL(totalExpense)}\n`;
+  report += `- **Investimentos:** ${formatBRL(totalInvestment)}\n`;
+  report += `- **Saldo do mês:** ${formatBRL(balance)}\n`;
+
+  const savingsRate =
+    totalIncome > 0 ? (((totalIncome - totalExpense) / totalIncome) * 100).toFixed(1) : "0.0";
+  report += `- **Taxa de poupança:** ${savingsRate}%\n\n`;
+
+  if (totalExpense > 0) {
+    report += `#### Despesas por Categoria\n\n`;
+    for (const [cat, value] of sortedExpenseCategories) {
+      const pct = ((value / totalExpense) * 100).toFixed(1);
+      report += `- **${cat}:** ${formatBRL(value)} (${pct}%)\n`;
+    }
+    report += "\n";
+  }
+
+  if (totalInvestment > 0) {
+    report += `#### Investimentos\n\n`;
+    for (const [cat, value] of Object.entries(investmentByType)) {
+      report += `- **${cat}:** ${formatBRL(value)}\n`;
+    }
+    report += "\n";
+  }
+
+  report += `#### Insights e Recomendações\n\n`;
+
+  if (balance < 0) {
+    report += `⚠️ **Atenção:** Suas despesas e investimentos superaram suas receitas em ${formatBRL(Math.abs(balance))}. `;
+    report += `Tente reduzir gastos não essenciais ou buscar fontes adicionais de renda.\n\n`;
+  } else if (balance === 0) {
+    report += `📊 **Equilíbrio:** Suas receitas e despesas estão equilibradas. `;
+    report += `Busque aumentar sua margem de poupança para construir uma reserva de emergência.\n\n`;
+  } else {
+    report += `✅ **Positivo:** Você encerrou o mês com saldo positivo de ${formatBRL(balance)}. `;
+    report += `Considere destinar esse valor para investimentos ou reserva de emergência.\n\n`;
+  }
+
+  if (biggestCategory) {
+    const pct = ((biggestCategory[1] / totalExpense) * 100).toFixed(1);
+    report += `📌 **Maior despesa:** ${biggestCategory[0]} representa ${pct}% dos seus gastos (${formatBRL(biggestCategory[1])}). `;
+    report += `Avalie se esse valor está alinhado com seu orçamento planejado.\n\n`;
+  }
+
+  if (Number(savingsRate) < 10) {
+    report += `💡 **Dica:** Sua taxa de poupança está abaixo de 10%. O recomendado é poupar pelo menos 20% da sua renda. `;
+    report += `Tente reduzir pequenos gastos do dia a dia para aumentar essa margem.\n\n`;
+  } else if (Number(savingsRate) >= 20) {
+    report += `🌟 **Dica:** Sua taxa de poupança está excelente! Continue assim e considere diversificar seus investimentos.\n\n`;
+  }
+
+  if (totalInvestment === 0 && balance > 0) {
+    report += `📈 **Oportunidade:** Você tem saldo positivo mas não investiu este mês. `;
+    report += `Considere aportar em renda fixa ou ações para fazer o dinheiro trabalhar pra você.\n\n`;
+  }
+
+  if (totalInvestment > 0 && totalIncome > 0) {
+    const investPct = ((totalInvestment / totalIncome) * 100).toFixed(1);
+    report += `📊 **Investimentos:** Você destinou ${investPct}% da sua renda para investimentos. `;
+    if (Number(investPct) >= 15) {
+      report += `Ótimo percentual para construção de patrimônio!`;
+    } else {
+      report += `Tente aumentar gradualmente para pelo menos 15% da sua renda.`;
+    }
+    report += "\n\n";
+  }
+
+  report += `---\n*Relatório gerado automaticamente com base nas suas transações de ${monthName}.*`;
+
+  return report;
+}
 
 export const generateAiReport = async ({ month }: GenerateAiReportSchema) => {
   generateAiReportSchema.parse({ month });
   const { userId } = await auth();
-  if (!userId) {
-    throw new Error("Unauthorized");
-  }
+  if (!userId) throw new Error("Unauthorized");
+
   const clerk = await clerkClient();
   const user = await clerk.users.getUser(userId);
   const hasPremiumPlan = user.publicMetadata.subscriptionPlan === "premium";
-  if (!hasPremiumPlan) {
-    throw new Error("You need a premium plan to generate AI reports");
-  }
-  if (!process.env.OPENAI_API_KEY) {
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-    return DUMMY_REPORT;
-  }
-  const openAi = new OpenAI({
-    apiKey: process.env.OPENAI_API_KEY,
-  });
-  // pegar as transações do mês recebido
+  if (!hasPremiumPlan) throw new Error("Plano premium necessário");
+
   const year = new Date().getFullYear();
+  const monthNum = parseInt(month, 10);
   const transactions = await db.transaction.findMany({
     where: {
+      userId,
       date: {
-        gte: new Date(`${year}-${month}-01`),
-        lt: new Date(`${year}-${month}-31`),
+        gte: new Date(year, monthNum - 1, 1),
+        lt: new Date(year, monthNum, 1),
       },
     },
   });
-  // mandar as transações para o ChatGPT e pedir para ele gerar um relatório com insights
-  const content = `Gere um relatório com insights sobre as minhas finanças, com dicas e orientações de como melhorar minha vida financeira. As transações estão divididas por ponto e vírgula. A estrutura de cada uma é {DATA}-{TIPO}-{VALOR}-{CATEGORIA}. São elas:
-  ${transactions
-    .map(
-      (transaction) =>
-        `${transaction.date.toLocaleDateString("pt-BR")}-R$${transaction.amount}-${transaction.type}-${transaction.category}`,
-    )
-    .join(";")}`;
-  const completion = await openAi.chat.completions.create({
-    model: "gpt-4o-mini",
-    messages: [
-      {
-        role: "system",
-        content:
-          "Você é um especialista em gestão e organização de finanças pessoais. Você ajuda as pessoas a organizarem melhor as suas finanças.",
-      },
-      {
-        role: "user",
-        content,
-      },
-    ],
-  });
-  // pegar o relatório gerado pelo ChatGPT e retornar para o usuário
-  return completion.choices[0].message.content;
+
+  return generateReport(
+    month,
+    transactions.map((t) => ({
+      amount: Number(t.amount),
+      type: t.type,
+      category: t.category,
+      date: t.date,
+    })),
+  );
 };
