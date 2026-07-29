@@ -131,56 +131,6 @@ public/
 
 ---
 
-## Primeiros Passos
-
-```bash
-# 1. Instalar dependências
-npm install
-
-# 2. Configurar variáveis de ambiente
-cp .env.example .env.local
-
-# 3. Iniciar banco (Neon PostgreSQL)
-npx prisma db push
-
-# 4. Rodar em desenvolvimento
-npm run dev
-
-# 5. Build para produção
-npm run build
-```
-
----
-
-## Variáveis de Ambiente
-
-```env
-# Banco de Dados (Neon)
-DATABASE_URL="postgresql://..."
-
-# Clerk (Autenticação)
-NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_...
-CLERK_SECRET_KEY=sk_test_...
-
-# Stripe (Pagamentos)
-NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_...
-STRIPE_SECRET_KEY=sk_test_...
-STRIPE_WEBHOOK_SECRET=whsec_...
-
-# App
-NEXT_PUBLIC_APP_URL=http://localhost:3000
-
-# E-mail (Notificações de login)
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=587
-SMTP_USER=seuemail@gmail.com
-SMTP_PASS=sua_senha_de_app
-NOTIFY_EMAIL=email@que.recebe.as.notificacoes
-CLERK_WEBHOOK_SECRET=whsec_...
-```
-
----
-
 ## Design System
 
 | Token | Valor (Light) | Valor (Dark) |
@@ -196,15 +146,6 @@ Componentes: shadcn/ui + Base UI. Tema escuro via classe `.dark` no HTML. Ícone
 
 ---
 
-## Deploy
-
-```bash
-npx vercel --prod
-```
-
-Configurar as variáveis de ambiente no dashboard da Vercel. O webhook do Clerk precisa apontar para `https://seudominio.com/api/webhooks/clerk`.
-
----
 
 <div align="center">
   <p>Desenvolvido por <strong>Eduardo Drolhe</strong></p>
