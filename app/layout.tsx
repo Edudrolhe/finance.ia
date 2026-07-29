@@ -10,7 +10,7 @@ const mulish = Mulish({
 });
 
 export const metadata: Metadata = {
-  title: "Finance AI",
+  title: "Finance IA",
   description: "Plataforma de gestão financeira com IA",
 };
 

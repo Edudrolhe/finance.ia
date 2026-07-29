@@ -23,12 +23,15 @@ interface AiReportButtonProps {
   month: string;
 }
 
+type ReportPeriod = "month" | "year";
+
 const AiReportButton = ({ month, hasPremiumPlan }: AiReportButtonProps) => {
   const router = useRouter();
   const reportRef = useRef<HTMLDivElement>(null);
   const [report, setReport] = useState<string | null>(null);
   const [reportIsLoading, setReportIsLoading] = useState(false);
   const [pdfLoading, setPdfLoading] = useState(false);
+  const [period, setPeriod] = useState<ReportPeriod>("month");
 
   if (!hasPremiumPlan) {
     return (
@@ -42,7 +45,10 @@ const AiReportButton = ({ month, hasPremiumPlan }: AiReportButtonProps) => {
   const handleGenerateReportClick = async () => {
     try {
       setReportIsLoading(true);
-      const aiReport = await generateAiReport({ month });
+      const aiReport = await generateAiReport({
+        month: period === "year" ? "all" : month,
+        year: new Date().getFullYear(),
+      });
       setReport(aiReport);
     } catch (error) {
       console.error(error);
@@ -94,6 +100,28 @@ const AiReportButton = ({ month, hasPremiumPlan }: AiReportButtonProps) => {
             Use inteligência artificial para gerar um relatório com insights sobre suas finanças.
           </DialogDescription>
         </DialogHeader>
+        <div className="flex gap-2 px-6">
+          <button
+            onClick={() => setPeriod("month")}
+            className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+              period === "month"
+                ? "bg-primary text-primary-foreground"
+                : "bg-muted text-muted-foreground hover:bg-muted/80"
+            }`}
+          >
+            Mês atual
+          </button>
+          <button
+            onClick={() => setPeriod("year")}
+            className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+              period === "year"
+                ? "bg-primary text-primary-foreground"
+                : "bg-muted text-muted-foreground hover:bg-muted/80"
+            }`}
+          >
+            Ano completo
+          </button>
+        </div>
         <ScrollArea className="prose prose-h3:text-white prose-h4:text-white prose-strong:text-white max-h-[450px] text-white">
           <div ref={reportRef} id="pdf-report">
             <Markdown>{report}</Markdown>

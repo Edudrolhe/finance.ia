@@ -1,11 +1,11 @@
 services:
   postgres:
     image: postgres:latest
-    container_name: finance-ai-database
+    container_name: finance-IA-database
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: 123
-      POSTGRES_DB: finance-ai
+      POSTGRES_DB: finance-IA
       PGDATA: /var/lib/postgresql/data/pgdata
     ports:
       - "5433:5432"

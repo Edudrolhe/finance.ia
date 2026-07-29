@@ -3,7 +3,7 @@
 ## O que foi feito
 
 ### Correção de ambiente
-- **Banco de dados**: Docker PostgreSQL estava configurado na porta `5433` mas o serviço não estava rodando. Iniciado o container `finance-ai-database` via `docker compose up -d`.
+- **Banco de dados**: Docker PostgreSQL estava configurado na porta `5433` mas o serviço não estava rodando. Iniciado o container `finance-IA-database` via `docker compose up -d`.
 - **`prisma migrate dev`**: Aplicada a migration existente para criar a tabela `Transaction` no banco.
 
 ### Correção de imports (client-side)

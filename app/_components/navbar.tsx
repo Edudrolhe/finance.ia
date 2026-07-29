@@ -31,10 +31,10 @@ const Navbar = () => {
         <div className="flex items-center gap-4 lg:gap-10">
           <Link href="/" onClick={() => setMenuOpen(false)}>
             <Image
-              src="/logo-novo.png"
+              src="/logo.png"
               width={173}
               height={39}
-              alt="Finance AI"
+              alt="Finance IA"
               loading="eager"
               priority
             />

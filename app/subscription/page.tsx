@@ -7,11 +7,14 @@ import AcquirePlanButton from "./_components/acquire-plan-button";
 import { Badge } from "../_components/ui/badge";
 import { getCurrentMonthTransactions } from "../_data/get-current-month-transactions";
 
-const SubscriptionPage = async () => {
+const SubscriptionPage = async (props: {
+  searchParams: Promise<{ success?: string; canceled?: string }>;
+}) => {
   const { userId } = await auth();
   if (!userId) {
     redirect("/login");
   }
+  const searchParams = await props.searchParams;
   const clerk = await clerkClient();
   const user = await clerk.users.getUser(userId);
   const currentMonthTransactions = await getCurrentMonthTransactions();
@@ -20,6 +23,16 @@ const SubscriptionPage = async () => {
     <>
       <Navbar />
       <div className="space-y-4 p-4 lg:space-y-6 lg:p-6">
+        {searchParams.success && (
+          <div className="rounded-lg border border-green-500 bg-green-500/10 p-4 text-center text-green-600">
+            Assinatura realizada com sucesso! Seu plano já está ativo.
+          </div>
+        )}
+        {searchParams.canceled && (
+          <div className="rounded-lg border border-yellow-500 bg-yellow-500/10 p-4 text-center text-yellow-600">
+            Pagamento cancelado. Você ainda está no plano gratuito.
+          </div>
+        )}
         <h1 className="text-2xl font-bold">Assinatura</h1>
 
         <div className="flex flex-col gap-4 lg:flex-row lg:gap-6">
